@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LD2410B to ESP32 wiring</title>
+<meta name="claude:search" content="An animated, step-by-step wiring guide showing how to connect an HLK-LD2410B 24GHz presence radar sensor to an ESP32 on a screw terminal adapter board. Each step draws one coloured wire (5V, GND, TX, RX) from the sensor pin to the right terminal, with a play button that runs it like a short video. Also called a wiring diagram, pinout guide or hookup tutorial for Home Assistant ESPHome.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Semi+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly workbench teacher, calm and exact
+   IDEA: the hookup sheet that comes in an electronics kit, brought to life
+   PICTURE: the real parts drawn large, wires drawing themselves one by one
+   COLOUR and TYPE: PCB blue, adapter black, terminal green, true wire colours; Barlow
+   LAYOUT: title, big diagram, step card with controls, safety notes */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f7,#0e1215);--ink:light-dark(#15191d,#e8ecef);--mut:light-dark(#5b6670,#9aa6b0);--card:light-dark(#ffffff,#171c21);--line:light-dark(#dde2e7,#283037);--halo:light-dark(#f3f5f7,#0e1215);--acc:#1f5fd1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.4vw,46px)/1.05 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mut);margin:0;max-width:62ch}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:20px;overflow-x:auto}
+.stage svg{display:block;width:100%;min-width:620px;height:auto}
+.lbl{font:600 12px "Barlow Semi Condensed",sans-serif;fill:#d7dde2}
+.big{font:700 22px "Barlow Semi Condensed",sans-serif}
+.wire{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s ease}
+.halo{fill:none;stroke:var(--card);stroke-width:13;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.4s ease}
+.on{stroke-dashoffset:0}
+.ring{fill:none;stroke-width:3;opacity:0}
+.ring.show{opacity:1;animation:pulse 1.2s ease-in-out infinite}
+.pill{opacity:0;transition:opacity .4s}.pill.show{opacity:1}
+#esp{transition:transform 1s ease,opacity 1s}
+@keyframes pulse{50%{stroke-width:7;opacity:.35}}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center;margin-top:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;border-left:8px solid var(--c,#888)}
+.step h2{margin:0 0 4px;font:700 24px/1.15 "Barlow Semi Condensed",sans-serif}
+.step p{margin:0}
+.ctr{display:flex;gap:10px;flex-wrap:wrap}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.dots i{width:28px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.d{background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:8px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.note h3{margin:0 0 6px;font:700 19px "Barlow Semi Condensed",sans-serif}
+.note ul{margin:0;padding-left:20px}
+.warn{border-color:#e0533d}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:14px;overflow:hidden}
+td,th{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:700}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:8px}
+@media(max-width:600px){.panel{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.wire,.halo,#esp{transition:none}.ring.show{animation:none}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Connect the LD2410B sensor to your ESP32 terminal board</h1>
+<p class="lead">Four wires and a small screwdriver. Press <b>Play</b> to watch every step, or use <b>Next</b> to go at your own speed.</p>
+
+<div class="stage">
+<svg id="d" viewBox="0 0 1000 660" role="img" aria-label="Wiring diagram: LD2410B sensor on the left, ESP32 on a terminal adapter on the right">
+  <!-- terminal adapter board -->
+  <rect x="368" y="60" width="604" height="500" rx="10" fill="#16181b"/>
+  <g id="topT"></g><g id="botT"></g>
+  <text x="670" y="190" text-anchor="middle" class="lbl" style="font-size:16px;fill:#8d969e">TERMINAL ADAPTER</text>
+  <!-- ESP32 board -->
+  <g id="esp">
+    <rect x="440" y="210" width="460" height="200" rx="8" fill="#23262b" stroke="#3a3f46"/>
+    <rect x="412" y="282" width="46" height="56" rx="6" fill="#b9c0c7"/>
+    <text x="435" y="360" text-anchor="middle" class="lbl" style="fill:#8d969e">USB-C</text>
+    <rect x="700" y="232" width="180" height="156" rx="6" fill="#c9ced3"/>
+    <text x="790" y="318" text-anchor="middle" class="big" style="fill:#2a2e33">ESP32</text>
+    <text x="560" y="316" text-anchor="middle" class="lbl" style="font-size:14px;fill:#8d969e">ESP32 board</text>
+  </g>
+  <!-- sensor -->
+  <rect x="40" y="225" width="252" height="150" rx="8" fill="#1f4fa8"/>
+  <rect x="62" y="262" width="46" height="46" rx="4" fill="#e7b27a"/>
+  <rect x="130" y="270" width="42" height="42" rx="3" fill="#15181c"/>
+  <path d="M108 285 H130 M172 291 C200 291 205 330 235 330" stroke="#e7b27a" stroke-width="5" fill="none"/>
+  <text x="66" y="352" class="lbl" style="font-size:15px;fill:#fff">HLK-LD2410B</text>
+  <g id="pins"></g>
+  <!-- wires -->
+  <g id="wires"></g>
+  <g id="rings"></g>
+  <g id="pills"></g>
+</svg>
+</div>
+
+<div class="panel">
+  <div class="step" id="card"><h2 id="st"></h2><p id="sx"></p><div class="dots" id="dots"></div></div>
+  <div class="ctr">
+    <button id="prev">Back</button>
+    <button id="play" class="pri">Play</button>
+    <button id="next">Next</button>
+  </div>
+</div>
+</div>
+
+<div class="band">
+<table>
+  <thead><tr><th>Wire</th><th>Sensor pin</th><th>Adapter terminal</th></tr></thead>
+  <tbody>
+    <tr><td><span class="sw" style="background:#e23b32"></span>Red</td><td>Pin 5, VCC</td><td><b>5V</b> (top row, first on the left)</td></tr>
+    <tr><td><span class="sw" style="background:#2b2b2b;border:1px solid #888"></span>Black</td><td>Pin 4, GND</td><td><b>GND</b> (bottom row, between P19 and P21)</td></tr>
+    <tr><td><span class="sw" style="background:#f2c230"></span>Yellow</td><td>Pin 1, TX</td><td><b>P16</b> (bottom row)</td></tr>
+    <tr><td><span class="sw" style="background:#2fae5c"></span>Green</td><td>Pin 2, RX</td><td><b>P17</b> (bottom row)</td></tr>
+    <tr><td><span class="sw" style="background:#bbb"></span>None</td><td>Pin 3, OUT</td><td>Leave empty</td></tr>
+  </tbody>
+</table>
+<div class="grid" style="margin-top:16px">
+  <div class="note warn"><h3>Check before power</h3><ul>
+    <li>Find the small <b>1</b> printed next to the pins. That is pin 1 (TX).</li>
+    <li>Compare with the labels on your board or the seller's picture. VCC and GND the wrong way round will break the sensor.</li>
+    <li>Unplug the USB cable while you wire.</li></ul></div>
+  <div class="note"><h3>Using a screw terminal</h3><ul>
+    <li>Turn the screw left (anticlockwise) to open the hole.</li>
+    <li>Push in about 5 mm of bare wire.</li>
+    <li>Turn the screw right to tighten, then tug gently. It should not come out.</li></ul></div>
+  <div class="note"><h3>Why TX goes to P16</h3><ul>
+    <li>TX means "talk", RX means "listen".</li>
+    <li>The sensor talks (TX) into the ESP32's ear, P16 (RX2).</li>
+    <li>The ESP32 talks from P17 (TX2) into the sensor's ear (RX).</li></ul></div>
+</div>
+</div>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const top=['5V','CMD','SD3','SD2','P13','GND','P12','P14','P27','P26','P25','P33','P32','P35','P34','SVN','SVP','EN','3V3'];
+const bot=['CLK','SD0','SD1','P15','P2','P0','P4','P16','P17','P5','P18','P19','GND','P21','RX','TX','P22','P23','GND'];
+const tx=i=>400+i*30;
+const key=new Set(['t0','b7','b8','b12']);
+const term=(arr,row)=>arr.map((n,i)=>{
+  const x=tx(i),y=row?506:80,ly=row?494:136,k=key.has((row?'b':'t')+i);
+  return `<rect x="${x-13}" y="${y}" width="26" height="34" rx="3" fill="#43c08f"/><circle cx="${x}" cy="${y+17}" r="8" fill="#2f9a70" stroke="#bfeedd" stroke-width="1.5"/><path d="M${x-5} ${y+17}h10" stroke="#145a40" stroke-width="2"/>`+
+  `<text x="${x}" y="${ly}" text-anchor="middle" class="lbl" style="${k?'fill:#fff;font-size:13px;font-weight:700':''}">${n}</text>`}).join('');
+document.getElementById('topT').innerHTML=term(top,0);
+document.getElementById('botT').innerHTML=term(bot,1);
+
+const pins=[{n:'5 VCC',y:250},{n:'4 GND',y:275},{n:'3 OUT',y:300},{n:'2 RX',y:325},{n:'1 TX',y:350}];
+document.getElementById('pins').innerHTML=pins.map(p=>`<rect x="292" y="${p.y-4}" width="22" height="8" rx="2" fill="#d4af37"/><text x="284" y="${p.y+4}" text-anchor="end" class="lbl" style="fill:#fff;font-size:13px">${p.n}</text>`).join('');
+
+const W=[
+ {c:'#e23b32',d:'M314 250 H340 V36 H400 V80',pin:250,t:[400,97],pill:[470,36,'5V']},
+ {c:'#2b2b2b',d:'M314 275 H352 V612 H760 V540',pin:275,t:[760,523],pill:[830,612,'GND']},
+ {c:'#2fae5c',d:'M314 325 H364 V597 H640 V540',pin:325,t:[640,523],pill:[700,640,'P17']},
+ {c:'#f2c230',d:'M314 350 H376 V582 H610 V540',pin:350,t:[610,523],pill:[520,640,'P16']}
+];
+const wg=document.getElementById('wires'),rg=document.getElementById('rings'),pg=document.getElementById('pills');
+W.forEach((w,i)=>{
+  wg.insertAdjacentHTML('beforeend',`<path class="halo" id="h${i}" pathLength="1" d="${w.d}"/><path class="wire" id="w${i}" pathLength="1" stroke="${w.c}" d="${w.d}"/>`);
+  rg.insertAdjacentHTML('beforeend',`<circle class="ring" id="ra${i}" cx="303" cy="${w.pin}" r="14" stroke="${w.c==='#2b2b2b'?'#7a8794':w.c}"/><circle class="ring" id="rb${i}" cx="${w.t[0]}" cy="${w.t[1]}" r="20" stroke="${w.c==='#2b2b2b'?'#7a8794':w.c}"/>`);
+  const [x,y,t]=w.pill;
+  pg.insertAdjacentHTML('beforeend',`<g class="pill" id="p${i}"><rect x="${x-42}" y="${y-17}" width="84" height="34" rx="17" fill="${w.c}"/><text x="${x}" y="${y+7}" text-anchor="middle" class="big" style="fill:${w.c==='#f2c230'?'#222':'#fff'}">${t}</text></g>`);
+});
+
+const S=[
+ {t:'The three parts',x:'On the left is the LD2410B sensor, with 5 small pins on its right end. On the right is the terminal adapter with your ESP32 board. Unplug the USB cable before you start.',c:'#1f5fd1',w:0,r:-1,esp:0},
+ {t:'Step 1: Plug the ESP32 into the adapter',x:'Press the ESP32 into the two black sockets in the middle of the adapter. The USB-C end goes on the left, next to the 5V and CLK terminals. Push it down evenly until it sits flat.',c:'#1f5fd1',w:0,r:-1,esp:1},
+ {t:'Step 2: Red wire, power',x:'Connect sensor pin 5 (VCC) to the 5V terminal. It is the first terminal on the left of the top row.',c:'#e23b32',w:1,r:0,esp:1},
+ {t:'Step 3: Black wire, ground',x:'Connect sensor pin 4 (GND) to the GND terminal on the bottom row, between P19 and P21.',c:'#2b2b2b',w:2,r:1,esp:1},
+ {t:'Step 4: Green wire, RX',x:'Connect sensor pin 2 (RX) to terminal P17 on the bottom row. This is how the ESP32 talks to the sensor.',c:'#2fae5c',w:3,r:2,esp:1},
+ {t:'Step 5: Yellow wire, TX',x:'Connect sensor pin 1 (TX) to terminal P16, just left of P17. This is how the sensor talks to the ESP32. Pin 3 (OUT) stays empty.',c:'#f2c230',w:4,r:3,esp:1},
+ {t:'Done! Check, then plug in USB',x:'Check the four wires against the table below, especially red and black. Then connect the USB-C cable. A light on the sensor may blink. Now flash ESPHome as in the guide.',c:'#2fae5c',w:4,r:-1,esp:1}
+];
+let cur=0,timer=null;
+const $=id=>document.getElementById(id);
+const dots=$('dots');dots.innerHTML=S.map(()=>'<i></i>').join('');
+function show(n){
+  cur=Math.max(0,Math.min(S.length-1,n));const s=S[cur];
+  $('st').textContent=s.t;$('sx').textContent=s.x;$('card').style.setProperty('--c',s.c);
+  W.forEach((w,i)=>{const on=i<s.w-1||(i===s.w-1);['w','h'].forEach(p=>$(p+i).classList.toggle('on',on));
+    $('ra'+i).classList.toggle('show',i===s.r);$('rb'+i).classList.toggle('show',i===s.r);$('p'+i).classList.toggle('show',i===s.r||cur===S.length-1)});
+  const e=$('esp');e.style.transform=s.esp?'none':'translateY(-160px)';e.style.opacity=s.esp?1:.35;
+  [...dots.children].forEach((d,i)=>d.classList.toggle('d',i<=cur));
+  $('prev').disabled=cur===0;$('next').disabled=cur===S.length-1;
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+$('next').addEventListener('click',()=>{stop();show(cur+1)});
+$('prev').addEventListener('click',()=>{stop();show(cur-1)});
+$('play').addEventListener('click',()=>{
+  if(timer){stop();return}
+  if(cur===S.length-1)show(0);
+  $('play').textContent='Pause';
+  timer=setInterval(()=>{if(cur>=S.length-1){stop();return}show(cur+1)},3800);
+});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){stop();show(cur+1)}if(e.key==='ArrowLeft'){stop();show(cur-1)}});
+show(0);
+}
+</script>
+</body>
+</html>
